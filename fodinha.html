@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FODINHA</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --border: #222;
+    --text: #111;
+    --muted: #666;
+    --ghost: #70c8e8;
+    --empty: #d0ccc0;
+    --btn-bg: #ddd8cc;
+    --score-bg: #e8e4d8;
+    --danger: #c02020;
+    --add: #1a7a30;
+    --shadow: 4px 4px 0 #bbb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    font-family: 'VT323', monospace;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+  header {
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+    border-bottom: 3px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  header h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    color: var(--text);
+  }
+  .container { max-width: 600px; margin: 0 auto; padding: 0 1rem; }
+
+  .player-block { margin-bottom: 1.8rem; }
+
+  .player-name-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .player-name {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-bottom: 2px dashed var(--muted);
+    text-align: center;
+    width: 180px;
+    outline: none;
+  }
+  .player-name:focus { border-bottom-color: var(--text); }
+
+  .ghost-tag {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.4rem;
+    background: var(--ghost);
+    color: #06547a;
+    padding: 3px 5px;
+    border: 2px solid #06547a;
+    display: none;
+    white-space: nowrap;
+  }
+  .ghost-mode .ghost-tag { display: inline-block; }
+
+  .btn-remove-player {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.5rem;
+    padding: 4px 7px;
+    background: white;
+    border: 2px solid var(--danger);
+    color: var(--danger);
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #d08080;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .btn-remove-player:active { transform: translate(1px,1px); box-shadow: none; }
+
+  .lives-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-life {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.1rem;
+    width: 44px; height: 44px;
+    background: var(--btn-bg);
+    border: 3px solid var(--border);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn-life:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #bbb; }
+
+  .hearts-container { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
+  .heart-svg { width: 36px; height: 36px; image-rendering: pixelated; }
+
+  .add-player-wrap { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+  .btn-add-player {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    padding: 0.6rem 1.3rem;
+    background: white;
+    border: 3px solid var(--add);
+    color: var(--add);
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #80c890;
+    letter-spacing: 0.04em;
+  }
+  .btn-add-player:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #80c890; }
+
+  .reset-wrap { display: flex; justify-content: center; margin: 1.5rem 0 2.5rem; }
+  .btn-reset {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.65rem;
+    padding: 0.7rem 1.6rem;
+    background: white;
+    border: 3px solid var(--danger);
+    color: var(--danger);
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #d08080;
+    letter-spacing: 0.05em;
+  }
+  .btn-reset:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #d08080; }
+
+  .divider { border: none; border-top: 2px solid var(--border); margin: 1rem 0 2rem; }
+
+  .score-section { margin-bottom: 2.5rem; }
+  .score-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .score-table {
+    background: var(--score-bg);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  .score-names-row {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+  }
+  .score-name-cell {
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--muted);
+    border-right: 1px solid #c8c0b0;
+    flex: 1;
+    min-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .score-name-cell:last-child { border-right: none; }
+  .score-controls-row { display: flex; }
+  .score-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0.6rem 0.3rem;
+    border-right: 1px solid #c8c0b0;
+    flex: 1;
+    min-width: 90px;
+  }
+  .score-col:last-child { border-right: none; }
+  .btn-score {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    width: 26px; height: 26px;
+    background: var(--btn-bg);
+    border: 2px solid var(--border);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 2px 2px 0 #bbb;
+    flex-shrink: 0;
+  }
+  .btn-score:active { transform: translate(1px,1px); box-shadow: none; }
+  .score-display {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.8rem;
+    min-width: 26px;
+    text-align: center;
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--bg);
+    border: 4px solid var(--border);
+    box-shadow: 6px 6px 0 #888;
+    padding: 1.5rem 1.5rem 1.2rem;
+    max-width: 280px; width: 90%;
+    text-align: center;
+  }
+  .modal-box p {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+  }
+  .modal-btns { display: flex; gap: 12px; justify-content: center; }
+  .modal-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    padding: 0.5rem 1rem;
+    border: 3px solid var(--border);
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #888;
+  }
+  .modal-btn:active { transform: translate(2px,2px); box-shadow: none; }
+  .modal-btn.confirm { background: var(--danger); color: white; }
+  .modal-btn.cancel  { background: var(--btn-bg); color: var(--text); }
+</style>
+</head>
+<body>
+<header><h1>FODINHA</h1></header>
+<div class="container">
+
+  <div id="players-section"></div>
+
+  <div class="add-player-wrap">
+    <button class="btn-add-player" onclick="addPlayer()">+ ADICIONAR JOGADOR</button>
+  </div>
+
+  <div class="reset-wrap">
+    <button class="btn-reset" onclick="openModal('reset-modal')">RESET ⚠</button>
+  </div>
+
+  <hr class="divider">
+
+  <div class="score-section">
+    <p class="score-title">PLACAR DO MÊS</p>
+    <div class="score-table">
+      <div class="score-names-row" id="mes-names"></div>
+      <div class="score-controls-row" id="mes-controls"></div>
+    </div>
+  </div>
+
+  <div class="score-section">
+    <p class="score-title">PLACAR DO ANO</p>
+    <div class="score-table">
+      <div class="score-names-row" id="ano-names"></div>
+      <div class="score-controls-row" id="ano-controls"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal-box">
+    <p>⚠ RESETAR AS<br>VIDAS DE TODOS<br>OS JOGADORES?</p>
+    <div class="modal-btns">
+      <button class="modal-btn confirm" onclick="confirmReset()">SIM</button>
+      <button class="modal-btn cancel" onclick="closeModal('reset-modal')">NÃO</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="remove-modal">
+  <div class="modal-box">
+    <p id="remove-modal-text">REMOVER<br>JOGADOR?</p>
+    <div class="modal-btns">
+      <button class="modal-btn confirm" onclick="confirmRemove()">SIM</button>
+      <button class="modal-btn cancel" onclick="closeModal('remove-modal')">NÃO</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAX_LIVES = 5;
+const HEART_COLORS = [
+  { fill:'#e03030', hi:'#f87070', sh:'#801010' },
+  { fill:'#e07030', hi:'#f8a060', sh:'#803010' },
+  { fill:'#d4a520', hi:'#f8d060', sh:'#806010' },
+  { fill:'#7ab820', hi:'#b0e050', sh:'#3a6010' },
+  { fill:'#1a9e30', hi:'#60d870', sh:'#0a5010' },
+];
+const GHOST_COL = { fill:'#70c8e8', hi:'#b0e8f8', sh:'#2070a0' };
+const EMPTY_COL = { fill:'#d0ccc0', hi:'#e8e4da', sh:'#908c80' };
+
+let pendingRemoveIndex = null;
+
+let state = {
+  players: [
+    { name:'Jogador 1', lives:5, ghost:false },
+    { name:'Jogador 2', lives:5, ghost:false },
+    { name:'Jogador 3', lives:5, ghost:false },
+  ],
+  mes: [0, 0, 0],
+  ano: [0, 0, 0],
+};
+
+function heartSVG(index, lives, isGhost) {
+  const active = index < lives;
+  const c = !active ? EMPTY_COL : isGhost ? GHOST_COL : HEART_COLORS[index];
+  const { fill, hi, sh } = c;
+  return `<svg class="heart-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+<rect x="2" y="1" width="4" height="1" fill="${fill}"/>
+<rect x="8" y="1" width="4" height="1" fill="${fill}"/>
+<rect x="1" y="2" width="5" height="3" fill="${fill}"/>
+<rect x="7" y="2" width="5" height="3" fill="${fill}"/>
+<rect x="1" y="5" width="14" height="2" fill="${fill}"/>
+<rect x="2" y="7" width="12" height="2" fill="${fill}"/>
+<rect x="3" y="9" width="10" height="2" fill="${fill}"/>
+<rect x="4" y="11" width="8" height="1" fill="${fill}"/>
+<rect x="5" y="12" width="6" height="1" fill="${fill}"/>
+<rect x="6" y="13" width="4" height="1" fill="${fill}"/>
+<rect x="7" y="14" width="2" height="1" fill="${fill}"/>
+<rect x="2" y="2" width="2" height="2" fill="${hi}" opacity="0.7"/>
+<rect x="8" y="2" width="1" height="2" fill="${hi}" opacity="0.5"/>
+<rect x="14" y="4" width="1" height="2" fill="${sh}" opacity="0.5"/>
+<rect x="13" y="6" width="1" height="2" fill="${sh}" opacity="0.4"/>
+</svg>`;
+}
+
+function renderAll() { renderPlayers(); renderScoreboard(); }
+
+function renderPlayers() {
+  const sec = document.getElementById('players-section');
+  sec.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const block = document.createElement('div');
+    block.className = 'player-block' + (p.ghost ? ' ghost-mode' : '');
+
+    const nameWrap = document.createElement('div');
+    nameWrap.className = 'player-name-wrap';
+
+    const input = document.createElement('input');
+    input.className = 'player-name';
+    input.type = 'text';
+    input.value = p.name;
+    input.placeholder = 'Jogador ' + (i + 1);
+    input.oninput = () => { state.players[i].name = input.value; renderScoreboard(); };
+
+    const ghostTag = document.createElement('span');
+    ghostTag.className = 'ghost-tag';
+    ghostTag.textContent = '👻 FANTASMA';
+
+    const btnRemove = document.createElement('button');
+    btnRemove.className = 'btn-remove-player';
+    btnRemove.textContent = '✕ REMOVER';
+    btnRemove.onclick = () => openRemoveModal(i);
+
+    nameWrap.appendChild(input);
+    nameWrap.appendChild(ghostTag);
+    nameWrap.appendChild(btnRemove);
+    block.appendChild(nameWrap);
+
+    const livesRow = document.createElement('div');
+    livesRow.className = 'lives-row';
+
+    const btnMinus = document.createElement('button');
+    btnMinus.className = 'btn-life';
+    btnMinus.textContent = '−';
+    btnMinus.onclick = () => changeLives(i, -1);
+
+    const hearts = document.createElement('div');
+    hearts.className = 'hearts-container';
+    for (let h = 0; h < MAX_LIVES; h++) hearts.innerHTML += heartSVG(h, p.lives, p.ghost);
+
+    const btnPlus = document.createElement('button');
+    btnPlus.className = 'btn-life';
+    btnPlus.textContent = '+';
+    btnPlus.onclick = () => changeLives(i, +1);
+
+    livesRow.appendChild(btnMinus);
+    livesRow.appendChild(hearts);
+    livesRow.appendChild(btnPlus);
+    block.appendChild(livesRow);
+    sec.appendChild(block);
+  });
+}
+
+function changeLives(i, delta) {
+  const p = state.players[i];
+  if (!p.ghost) {
+    p.lives = Math.max(0, Math.min(MAX_LIVES, p.lives + delta));
+    if (p.lives === 0) p.ghost = true;
+  } else {
+    p.lives = Math.max(0, p.lives + delta);
+  }
+  renderPlayers();
+}
+
+function addPlayer() {
+  const n = state.players.length + 1;
+  state.players.push({ name: 'Jogador ' + n, lives: MAX_LIVES, ghost: false });
+  state.mes.push(0);
+  state.ano.push(0);
+  renderAll();
+}
+
+function openRemoveModal(i) {
+  if (state.players.length <= 2) {
+    document.getElementById('remove-modal-text').innerHTML = 'MÍNIMO DE<br>2 JOGADORES!';
+    document.getElementById('remove-modal').classList.add('open');
+    setTimeout(() => closeModal('remove-modal'), 1800);
+    return;
+  }
+  pendingRemoveIndex = i;
+  const name = (state.players[i].name || 'Jogador ' + (i+1)).toUpperCase();
+  document.getElementById('remove-modal-text').innerHTML = 'REMOVER<br>"' + name + '"?';
+  openModal('remove-modal');
+}
+
+function confirmRemove() {
+  if (pendingRemoveIndex === null) return;
+  state.players.splice(pendingRemoveIndex, 1);
+  state.mes.splice(pendingRemoveIndex, 1);
+  state.ano.splice(pendingRemoveIndex, 1);
+  pendingRemoveIndex = null;
+  closeModal('remove-modal');
+  renderAll();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function confirmReset() {
+  state.players.forEach(p => { p.lives = MAX_LIVES; p.ghost = false; });
+  closeModal('reset-modal');
+  renderPlayers();
+}
+
+function renderScoreboard() {
+  ['mes','ano'].forEach(key => {
+    const namesRow = document.getElementById(key + '-names');
+    const ctrlRow  = document.getElementById(key + '-controls');
+    namesRow.innerHTML = '';
+    ctrlRow.innerHTML  = '';
+    state.players.forEach((p, i) => {
+      const nc = document.createElement('div');
+      nc.className = 'score-name-cell';
+      nc.textContent = p.name || ('Jogador ' + (i+1));
+      namesRow.appendChild(nc);
+
+      const col = document.createElement('div');
+      col.className = 'score-col';
+      col.innerHTML = `
+        <button class="btn-score" onclick="changeScore('${key}',${i},-1)">−</button>
+        <span class="score-display" id="${key}-score-${i}">${String(state[key][i]).padStart(2,'0')}</span>
+        <button class="btn-score" onclick="changeScore('${key}',${i},+1)">+</button>`;
+      ctrlRow.appendChild(col);
+    });
+  });
+}
+
+function changeScore(key, i, delta) {
+  state[key][i] = Math.max(0, state[key][i] + delta);
+  const el = document.getElementById(key + '-score-' + i);
+  if (el) el.textContent = String(state[key][i]).padStart(2,'0');
+}
+
+renderAll();
+</script>
+</body>
+</html>
